@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Radio, Sparkles, Trophy, MessageSquare, Zap } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 import { getApiErrorMessage, matchApi } from '../services/api';
 import type { MatchListItem } from '../types';
 
 export function HomePage() {
+  const { user } = useAuth();
   const [matches, setMatches] = useState<MatchListItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -57,8 +59,11 @@ export function HomePage() {
                 Open Live Match Centre
                 <ArrowRight className="h-4 w-4" />
               </Link>
-              <Link to="/signup" className="btn-secondary px-6 py-3 text-sm">
-                Join Predictions
+              <Link
+                to={user ? `/match/${featured?.id ?? 'demo'}?tab=predictions` : '/login'}
+                className="btn-secondary px-6 py-3 text-sm"
+              >
+                {user ? 'Go to Predictions' : 'Join Predictions'}
               </Link>
             </div>
           </div>

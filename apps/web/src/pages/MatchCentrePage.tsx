@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, useSearchParams, Link } from 'react-router-dom';
 import {
   LayoutDashboard,
   ListOrdered,
@@ -41,11 +41,29 @@ const TABS: Array<{ key: TabKey; label: string; icon: React.ComponentType<{ clas
 
 export function MatchCentrePage() {
   const { id } = useParams<{ id: string }>();
+  const [searchParams, setSearchParams] = useSearchParams();
   const matchId = id || 'demo';
   const { user } = useAuth();
   const toast = useToast();
 
-  const [tab, setTab] = useState<TabKey>('overview');
+  const initialTabParam = searchParams.get('tab') as TabKey | null;
+  const validTab =
+    initialTabParam && TABS.some((t) => t.key === initialTabParam)
+      ? initialTabParam
+      : 'overview';
+  const [tab, setTab] = useState<TabKey>(validTab);
+
+  useEffect(() => {
+    const param = searchParams.get('tab') as TabKey | null;
+    if (param && TABS.some((t) => t.key === param) && param !== tab) {
+      setTab(param);
+    }
+  }, [searchParams, tab]);
+
+  const handleTabChange = (next: TabKey) => {
+    setTab(next);
+    setSearchParams(next === 'overview' ? {} : { tab: next }, { replace: true });
+  };
   const [scoreboard, setScoreboard] = useState<ScoreboardDTO | null>(null);
   const [balls, setBalls] = useState<BallPayload[]>([]);
   const [leaderboard, setLeaderboard] = useState<LeaderboardEntryDTO[]>([]);
@@ -208,7 +226,7 @@ export function MatchCentrePage() {
               key={key}
               role="tab"
               aria-selected={active}
-              onClick={() => setTab(key)}
+              onClick={() => handleTabChange(key)}
               className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition ${
                 active
                   ? 'bg-emerald-500 text-slate-950 font-semibold shadow-md shadow-emerald-500/20'
