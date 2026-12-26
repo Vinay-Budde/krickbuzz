@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { getProviderPublicStatus } from '../providers/cricketDataProvider.js';
 
 export const docsRouter = Router();
 
@@ -83,4 +84,8 @@ const openApiSpec = {
 
 docsRouter.get('/openapi.json', (_req, res) => {
   res.status(200).json(openApiSpec);
+});
+
+docsRouter.get('/providers/status', (_req, res) => {
+  res.status(200).json(getProviderPublicStatus());
 });
