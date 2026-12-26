@@ -30,13 +30,16 @@ const envSchema = z.object({
   MODERATION_FALLBACK_POLICY: z.enum(['heuristic', 'allow', 'block']).default('heuristic'),
 });
 
+export type EnvConfig = z.infer<typeof envSchema>;
+
 const parsed = envSchema.safeParse(process.env);
 if (!parsed.success) {
   console.error('❌ Invalid environment configuration:', parsed.error.flatten().fieldErrors);
   process.exit(1);
+  throw new Error('Invalid environment configuration');
 }
 
-export const env = parsed.data;
+export const env: EnvConfig = parsed.data;
 
 if (env.NODE_ENV === 'production' && env.JWT_SECRET.length < 16) {
   console.error('❌ JWT_SECRET (min 16 chars) must be explicitly set in production!');
