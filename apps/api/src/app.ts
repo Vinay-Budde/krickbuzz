@@ -5,6 +5,7 @@ import { env } from './config/env.js';
 import { authRateLimiter, globalApiRateLimiter } from './middleware/rateLimit.js';
 import { adminRouter } from './routes/adminRoutes.js';
 import { authRouter } from './routes/authRoutes.js';
+import { docsRouter } from './routes/docsRoutes.js';
 import { matchRouter } from './routes/matchRoutes.js';
 import { metrics, metricsMiddleware } from './services/metricsService.js';
 import { errorHandler } from './utils/errors.js';
@@ -55,6 +56,7 @@ export function createApp() {
   });
 
   app.use('/api', globalApiRateLimiter);
+  app.use('/api', docsRouter);
   app.use('/api/auth', authRateLimiter, authRouter);
   app.use('/api/matches', matchRouter);
   app.use('/api/admin', adminRouter);

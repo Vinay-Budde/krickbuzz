@@ -10,6 +10,7 @@ import {
 import { Sparkles, Users } from 'lucide-react';
 import type { ScoreboardDTO } from '../../types';
 import { BallBadge } from '../BallBadge';
+import { WinProbabilityCard } from './WinProbabilityCard';
 
 export function OverviewTab({ scoreboard }: { scoreboard: ScoreboardDTO }) {
   const chartData = [...scoreboard.recentOvers]
@@ -22,6 +23,7 @@ export function OverviewTab({ scoreboard }: { scoreboard: ScoreboardDTO }) {
 
   return (
     <div className="space-y-6">
+      <WinProbabilityCard scoreboard={scoreboard} />
       {/* Innings Summaries (AI Highlights) */}
       {scoreboard.inningsSummaries.length > 0 && (
         <div className="card-surface p-5 border-emerald-500/30 bg-gradient-to-br from-emerald-950/30 to-[#0d1522]">
